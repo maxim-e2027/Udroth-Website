@@ -179,6 +179,8 @@ publish: false
 
 Тип `Location` удалён — Geography-статьи играют его роль.
 
+**Ссылки в тексте статей — только wikilinks** `[[Article]]` или `[[Article|текст]]`. Obsidian-ссылки вида `[текст](Article)` / `[текст](<Article Name>)` на сайте ломаются (относительный URL) — при аудите конвертировать в `[[Article|текст]]`. Kolmwadh Cult удалена 2026-12-01 (Kolmwadh описан в статье Aradh).
+
 ---
 
 ## Текущий контент
@@ -193,7 +195,7 @@ _Актуализировано 2026-08-29, вторая правка того �
 
 **Статьи (48, все publish: true). Написано — 5, пустых stub-ов — 43:**
 - Geography (14): Dhinaem ✓, Great River ✓, Kilruzurtar ✓, Aethlirin ✓, Debkemewd, Hildrend, Ranga, Izbred, Kwod, Arwadek, Urandayed, Photoflora, Pyroflora, Caligoflora
-- Theology (14): Dhinism, Uranism, Aradh Cults, Metatheology, Izbredic Hero Cult, Kolmwadh Cult, Kilruz Faiths (переим. из Goblin Faiths), Syncretic Faiths (переим. из Syncretic Teachings), Old Gods (= Uran's Court), The Stars (= Dhin's Court), Aradh (демоны — отдельно от Aradh Cults, культа вокруг них), The Heroes, Kilruz Prophets, Miscellaneous Spirits
+- Theology (13): Dhinism, Uranism, Aradh Cults, Metatheology, Izbredic Hero Cult, Kilruz Faiths (переим. из Goblin Faiths), Syncretic Faiths (переим. из Syncretic Teachings), Old Gods (= Uran's Court), The Stars (= Dhin's Court), Aradh (демоны — отдельно от Aradh Cults, культа вокруг них), The Heroes, Kilruz Prophets, Miscellaneous Spirits
 - Ethnography (4): Yanadr ✓ (содержит все ветви — Uranic/Izbredic Yanadr и Dirrha — как подразделы одной статьи, не отдельные статьи), Aethlir, Kilruz, Kwoden
 - History (14): Age of Chaos, Age of Creation, Age of History, Aethliri Empire, First Aethliri Empire, Second Aethliri Empire, Third Aethliri Empire, Shaethliri Empire, Exarchate of Nemerwod, Exarchate of Koldwealm, Urmyzhar Empire, Urandayedic Confederation, The Great Sealing, Zurkan Invasions
 - Themes (2): Magic, Regional Map — 13 из старых 15 удалены (были типологией артефакта, не концептами мира)

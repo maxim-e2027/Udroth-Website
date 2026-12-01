@@ -11,7 +11,7 @@ publish: true
 - Local (often republican) self-government
 - Unity in face of external threats
 
-Legend claims that the first Confederation was created during the [[Age of Creation ]]by Uran and the [[Old Gods]], and later confederations were mostly short-lived entities in the [[Age of History]] that existed after somewhat successful rebellions against the [[Aethliri Empire]].
+Legend claims that the first Confederation was created during the [[Age of Creation]] by Uran and the [[Old Gods]], and later confederations were mostly short-lived entities in the [[Age of History]] that existed after somewhat successful rebellions against the [[Aethliri Empire]].
 
 The first noteworthy confederation was created in year 425 AoH(Age of History), when the [[Aethliri Empire|Dragon War]] depleted imperial garrisons in [[Urandayed]] and the natives successfully rebelled. It existed for 40 years and during that time a unified canon set of texts of [[Uranism]] was assembled by Yuznar the Liberator – the formal leader of the confederation, and the author of the Igninomicon – a book containing a synthetics version events Uran's life(Previously 4 distinct versions existed: by Zunarydh, Mzurabil, Myrybhur, and Zaymarub), as well as miscellaneous stories, histories and prophecies. The Confederation ended in 465 AoH, when it had to join with the Empire to combat the threat posed by the Dragons' conquest of [[Arwadek]] and a return of the [[Aradh]]. 
 

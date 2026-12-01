@@ -14,7 +14,6 @@ politics:
   - "[[Exarchate of Koldwealm]]"
 religion:
   - "[[Dhinism]]"
-  - "[[Kolmwadh Cult]]"
 tags: []
 related_texts: []
 date_added: 2026-08-27
