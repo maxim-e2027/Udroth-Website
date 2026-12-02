@@ -9,7 +9,12 @@ const wikilink = z
     message: "Must be a wikilink in the form [[Article Name]]",
   });
 
-const wikilinks = z.array(wikilink).default([]);
+/* A field left blank in Obsidian (`tags:` / `summary:`) is YAML null, not
+   an empty list/string. Treat null as empty so a blank field never fails the build. */
+const nullToUndef = (v: unknown) => (v === null ? undefined : v);
+const wikilinks = z.preprocess(nullToUndef, z.array(wikilink).default([]));
+const text = z.preprocess(nullToUndef, z.coerce.string().default(""));
+const strings = z.preprocess(nullToUndef, z.array(z.string()).default([]));
 
 /* ── Upload date: `date_added: 2026-08-27`. Empty is allowed (sorts last). ── */
 const dateAdded = z.preprocess(
@@ -70,14 +75,14 @@ const texts = defineCollection({
   schema: z.object({
     title: z.string(),
     type: z.literal("text"),
-    subtype: z.string().default(""),
-    author: z.string().default(""), // wikilink to Author (not Article)
-    excerpt: z.string().default(""),
+    subtype: text,
+    author: text, // wikilink to Author (not Article)
+    excerpt: text,
     date_in_world: inWorldDate,
     date_added: dateAdded,
     ...facets,
     tags: wikilinks, // → Themes articles
-    related_images: z.array(z.string()).default([]),
+    related_images: strings,
     publish: z.boolean().default(false),
   }),
 });
@@ -89,11 +94,11 @@ const images = defineCollection({
     type: z.literal("image"),
     subtype: imageType,
     date_added: dateAdded,
-    image_file: z.string().default(""),
-    caption: z.string().default(""),
+    image_file: text,
+    caption: text,
     ...facets,
     tags: wikilinks,
-    related_texts: z.array(z.string()).default([]),
+    related_texts: strings,
     publish: z.boolean().default(false),
   }),
 });
@@ -105,8 +110,8 @@ const authors = defineCollection({
     type: z.literal("author"),
     era: wikilinks,
     culture: wikilinks,
-    description: z.string().default(""),
-    portrait: z.string().default(""),
+    description: text,
+    portrait: text,
     publish: z.boolean().default(false),
   }),
 });
@@ -117,7 +122,7 @@ const articles = defineCollection({
     title: z.string(),
     type: z.literal("article"),
     category: z.enum(ARTICLE_CATEGORIES),
-    summary: z.string().default(""),
+    summary: text,
     related_articles: wikilinks,
     publish: z.boolean().default(false),
   }),
