@@ -1,6 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import { getCollection, render } from "astro:content";
+import RelatedList from "../../components/RelatedList.astro";
 import FacetChips from "../../components/FacetChips.astro";
 import { displayName, parseWikilink } from "../../lib/wikilinks";
 import { capitalize, AGES } from "../../lib/archive";
@@ -72,20 +73,7 @@ const originalSize = originalMB >= 1 ? `${originalMB.toFixed(1)} MB` : `${Math.m
         </aside>
       )}
 
-      {img.data.related_texts.length > 0 && (
-        <aside class="block" data-pagefind-ignore>
-          <h3>Related Texts</h3>
-          <ul>
-            {img.data.related_texts.map((t) => {
-              const name = displayName(t);
-              const slug = name.replace(/ /g, "-").toLowerCase();
-              return (
-                <li><a href={`/texts/${slug}`}>{name}</a></li>
-              );
-            })}
-          </ul>
-        </aside>
-      )}
+      <RelatedList kind="image" entry={img} />
     </div>
   </article>
 </Base>

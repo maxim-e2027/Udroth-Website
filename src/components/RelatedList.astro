@@ -1,0 +1,71 @@
+---
+/** "Related" section at the end of article / text / image pages. See src/lib/related.ts. */
+import { relatedFor, type Kind } from "../lib/related";
+
+interface Props {
+  kind: Kind;
+  entry: any;
+}
+const { kind, entry } = Astro.props;
+const r = await relatedFor(kind, entry);
+const groups = [
+  { title: "Encyclopedia", items: r.articles },
+  { title: "Texts", items: r.texts },
+  { title: "Maps & Images", items: r.images },
+].filter((g) => g.items.length);
+---
+
+{groups.length > 0 && (
+  <aside class="related" data-pagefind-ignore>
+    <h2>Related</h2>
+    <div class="related-groups">
+      {groups.map((g) => (
+        <section>
+          <h3>{g.title}</h3>
+          <ul>
+            {g.items.map((i) => (
+              <li>
+                <a href={i.href}>{i.title}</a>
+                {i.label && <span class="related-label">{i.label}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </aside>
+)}
+
+<style>
+  .related {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .related h2 {
+    font-size: 1.1rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .related-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem 2.5rem;
+  }
+  .related h3 {
+    font-family: "Cinzel", serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 0.5rem;
+  }
+  .related ul { list-style: none; padding: 0; margin: 0; }
+  .related li { padding: 0.25rem 0; line-height: 1.4; }
+  .related-label {
+    margin-left: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+</style>

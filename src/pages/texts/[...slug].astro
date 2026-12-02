@@ -1,6 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import { getCollection, render } from "astro:content";
+import RelatedList from "../../components/RelatedList.astro";
 import FacetChips from "../../components/FacetChips.astro";
 import { displayName } from "../../lib/wikilinks";
 import { parseInWorldDate } from "../../lib/archive";
@@ -52,20 +53,7 @@ const iw = parseInWorldDate(text.data.date_in_world);
       </aside>
     )}
 
-    {text.data.related_images.length > 0 && (
-      <aside class="block" data-pagefind-ignore>
-        <h3>Related Maps & Images</h3>
-        <ul>
-          {text.data.related_images.map((img) => {
-            const name = displayName(img);
-            const slug = name.replace(/ /g, "-").toLowerCase();
-            return (
-              <li><a href={`/gallery/${slug}`}>{name}</a></li>
-            );
-          })}
-        </ul>
-      </aside>
-    )}
+    <RelatedList kind="text" entry={text} />
   </article>
 </Base>
 

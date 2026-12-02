@@ -1,8 +1,9 @@
 ---
 import Base from "../../../layouts/Base.astro";
 import { getCollection, render } from "astro:content";
+import RelatedList from "../../../components/RelatedList.astro";
 import { ARTICLE_CATEGORIES, type ArticleCategory } from "../../../content.config";
-import { slugify, backreferences, displayName, articleHref } from "../../../lib/wikilinks";
+import { slugify } from "../../../lib/wikilinks";
 
 export async function getStaticPaths() {
   const articles = await getCollection("articles");
@@ -26,15 +27,7 @@ const CATEGORY_LABELS: Record<ArticleCategory, string> = {
   themes: "Themes",
 };
 
-const { texts, images } = await backreferences(article.data.title);
 
-// Resolve related_articles hrefs ahead of render
-const related = await Promise.all(
-  article.data.related_articles.map(async (w) => ({
-    display: displayName(w),
-    href: await articleHref(w),
-  })),
-);
 ---
 
 <Base title={article.data.title}>
@@ -57,46 +50,7 @@ const related = await Promise.all(
       <Content />
     </div>
 
-    {related.length > 0 && (
-      <aside class="block" data-pagefind-ignore>
-        <h3>Related articles</h3>
-        <ul>
-          {related.map((r) => (
-            <li>
-              {r.href ? <a href={r.href}>{r.display}</a> : <span>{r.display}</span>}
-            </li>
-          ))}
-        </ul>
-      </aside>
-    )}
-
-    {texts.length > 0 && (
-      <aside class="block" data-pagefind-ignore>
-        <h3>Mentioned in texts</h3>
-        <ul>
-          {texts.map((t) => (
-            <li>
-              <a href={`/texts/${t.id}`}>{t.data.title}</a>
-              {t.data.subtype && <span class="meta"> — {t.data.subtype}</span>}
-              {t.data.date_in_world && <span class="meta">, {t.data.date_in_world}</span>}
-            </li>
-          ))}
-        </ul>
-      </aside>
-    )}
-
-    {images.length > 0 && (
-      <aside class="block" data-pagefind-ignore>
-        <h3>Related images</h3>
-        <ul>
-          {images.map((i) => (
-            <li>
-              <a href={`/gallery/${i.id}`}>{i.data.title}</a>
-            </li>
-          ))}
-        </ul>
-      </aside>
-    )}
+    <RelatedList kind="article" entry={article} />
   </article>
 </Base>
 
