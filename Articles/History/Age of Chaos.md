@@ -2,7 +2,7 @@
 title: Age of Chaos
 type: article
 category: history
-summary: Era following the fall of the Aethliri Empire to the Zurkan Invasion.
+summary:
 related_articles: []
 publish: true
 ---

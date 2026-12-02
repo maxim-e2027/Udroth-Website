@@ -2,7 +2,7 @@
 title: Age of History
 type: article
 category: history
-summary: The era of the Aethliri Empires' height.
+summary:
 related_articles: []
 publish: true
 ---

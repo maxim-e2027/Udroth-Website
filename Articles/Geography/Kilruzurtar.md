@@ -1,8 +1,8 @@
 ---
-title: "Kilruzurtar"
+title: Kilruzurtar
 type: article
 category: geography
-summary: "The most isolated region of Udroth, shrouded in darkness. Home of the Kilruz."
+summary:
 related_articles: []
 publish: true
 ---

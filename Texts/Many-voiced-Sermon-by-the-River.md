@@ -3,7 +3,7 @@ title: Many-voiced Sermon by the River
 type: text
 subtype: sermon
 author: "[[Yuznar the Liberator]]"
-excerpt: "On the eve of Ruzamnen's liberation, four men walking along the Holy River of Yrdhuna debate who should rule Urandayed once the Empire falls: a hero, a council of the wise, or no one at all."
+excerpt: At the dawn of the rebellion that would bring forth the first Urandayedic Confederation four men discuss power.
 date_in_world: 430 Age of History
 date_added: 2026-12-02
 place:

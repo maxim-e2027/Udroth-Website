@@ -2,7 +2,7 @@
 title: Great River
 type: article
 category: geography
-summary: Largest river that connects all regions of Udroth
+summary:
 related_articles: []
 publish: true
 ---

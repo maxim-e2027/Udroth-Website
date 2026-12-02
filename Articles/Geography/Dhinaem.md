@@ -2,7 +2,7 @@
 title: Dhinaem
 type: article
 category: geography
-summary: Northeastern region of Udroth lit by Dhin's crystals. Historical seat of the Aethliri Empire.
+summary:
 related_articles: []
 publish: true
 ---
