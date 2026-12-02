@@ -93,11 +93,13 @@ const monthOptions = [...new Map(
     background: var(--card-bg);
     border: 1px solid var(--border);
     overflow: hidden;
-    transition: box-shadow 0.3s, transform 0.2s;
+    transition: box-shadow 0.3s, transform 0.25s ease-out;
   }
   .gallery-card:hover {
-    box-shadow: 0 4px 20px rgba(58, 46, 31, 0.12);
-    transform: translateY(-2px);
+    box-shadow: 0 10px 32px rgba(58, 46, 31, 0.22);
+    transform: translateY(-6px) scale(1.04);
+    position: relative;
+    z-index: 1;
   }
   /* Whole image, scaled down to fit the fixed-height frame (no cropping) */
   .gallery-card img {
