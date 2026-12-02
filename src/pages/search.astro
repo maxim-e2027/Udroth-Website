@@ -6,77 +6,233 @@ import Base from "../layouts/Base.astro";
   <h1>Search</h1>
   <p class="search-intro">
     Searches the full text of every published document, image and encyclopedia article.
+    Type a word, pick filters, or both.
   </p>
 
-  <div id="search" class="udroth-search"></div>
+  <div id="search" class="udroth-search">
+    <form class="us-form" role="search" action="javascript:void(0);">
+      <svg class="us-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="us-input" class="us-input" type="search" placeholder="Search the archive…" aria-label="Search the archive" autocomplete="off" />
+      <button type="button" id="us-clear" class="us-clear" hidden>Clear</button>
+    </form>
+
+    <div class="us-body">
+      <aside class="us-filters" id="us-filters" aria-label="Filters">
+        <p class="us-muted">Loading filters…</p>
+      </aside>
+      <section class="us-results-wrap" aria-live="polite">
+        <p class="us-message" id="us-message"></p>
+        <ol class="us-results" id="us-results"></ol>
+        <button type="button" class="us-more" id="us-more" hidden>Show more results</button>
+      </section>
+    </div>
+  </div>
   <noscript><p class="search-note">Search needs JavaScript enabled.</p></noscript>
 
-  <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
-  <script is:inline src="/pagefind/pagefind-ui.js"></script>
-  <script is:inline>
-    (function () {
-      var el = document.getElementById("search");
-      if (typeof PagefindUI === "undefined") {
-        el.innerHTML =
-          '<p class="search-note">The search index is created when the site is built (<code>npm run build</code>). It is not available in <code>npm run dev</code>.</p>';
+  <script is:inline type="module">
+    const $ = (id) => document.getElementById(id);
+    const input = $("us-input"), clearBtn = $("us-clear"), filtersEl = $("us-filters");
+    const messageEl = $("us-message"), resultsEl = $("us-results"), moreBtn = $("us-more");
+    const PAGE = 10;
+    // Order the filter groups appear in; any other groups follow alphabetically
+    const GROUP_ORDER = ["Section", "Category", "Image type", "Author", "In-world age"];
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+    let pagefind;
+    try {
+      pagefind = await import("/pagefind/pagefind.js");
+      await pagefind.options({ excerptLength: 30 });
+      await pagefind.init();
+    } catch (e) {
+      filtersEl.innerHTML = "";
+      messageEl.innerHTML = 'The search index is created when the site is built (<code>npm run build</code>). It is not available in <code>npm run dev</code>.';
+      throw e;
+    }
+
+    const allFilters = await pagefind.filters(); // { group: { value: count } }
+    const groups = Object.keys(allFilters).sort((a, b) => {
+      const ia = GROUP_ORDER.indexOf(a), ib = GROUP_ORDER.indexOf(b);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+    });
+    const selected = Object.fromEntries(groups.map((g) => [g, new Set()]));
+
+    // ── Filter panel: visible from the start ──
+    filtersEl.innerHTML = groups.map((g, gi) => {
+      const values = Object.keys(allFilters[g]).sort((a, b) => a.localeCompare(b, "en"));
+      return `<details class="us-group" ${gi === 0 ? "open" : ""}>
+        <summary>${esc(g)}</summary>
+        <div class="us-options">
+          ${values.map((v) => `<label class="us-option">
+              <input type="checkbox" data-group="${esc(g)}" value="${esc(v)}" />
+              <span class="us-opt-name">${esc(v)}</span>
+              <span class="us-count" data-count-for="${esc(g)}::${esc(v)}">${allFilters[g][v]}</span>
+            </label>`).join("")}
+        </div>
+      </details>`;
+    }).join("") + `<button type="button" class="us-reset" id="us-reset" hidden>Clear filters</button>`;
+    const resetBtn = $("us-reset");
+
+    function activeFilters() {
+      const f = {};
+      for (const g of groups) if (selected[g].size) f[g] = { any: [...selected[g]] };
+      return f;
+    }
+    function anyFilter() { return groups.some((g) => selected[g].size); }
+
+    function updateCounts(counts) {
+      for (const el of filtersEl.querySelectorAll("[data-count-for]")) {
+        const [g, v] = el.dataset.countFor.split("::");
+        const n = counts?.[g]?.[v] ?? 0;
+        el.textContent = n;
+        el.closest(".us-option").classList.toggle("us-zero", n === 0 && !selected[g].has(v));
+      }
+    }
+
+    let results = [], shown = 0, runId = 0;
+
+    async function run() {
+      const id = ++runId;
+      const term = input.value.trim();
+      clearBtn.hidden = !term;
+      resetBtn.hidden = !anyFilter();
+      syncUrl(term);
+
+      if (!term && !anyFilter()) {
+        results = []; shown = 0;
+        resultsEl.innerHTML = ""; moreBtn.hidden = true;
+        messageEl.textContent = "Type a word or choose a filter to browse the archive.";
+        updateCounts(allFilters);
         return;
       }
-      var ui = new PagefindUI({
-        element: "#search",
-        showSubResults: true,
-        showImages: true,
-        resetStyles: false,
-        pageSize: 10,
-        translations: { placeholder: "Search the archive…", zero_results: "Nothing in the archive matches [SEARCH_TERM]" },
-      });
-      var q = new URLSearchParams(location.search).get("q");
-      if (q) ui.triggerSearch(q);
-    })();
+      const search = term
+        ? await pagefind.debouncedSearch(term, { filters: activeFilters() }, 250)
+        : await pagefind.search(null, { filters: activeFilters() });
+      if (search === null || id !== runId) return; // superseded by a newer keystroke
+
+      // Counts: within a group options combine with OR, so a group's numbers
+      // must ignore that group's own ticks (otherwise unticked siblings show 0).
+      const counts = { ...search.filters };
+      const active = activeFilters();
+      for (const g of groups) {
+        if (!selected[g].size) continue;
+        const others = { ...active }; delete others[g];
+        const s = term ? await pagefind.search(term, { filters: others }) : (Object.keys(others).length ? await pagefind.search(null, { filters: others }) : null);
+        counts[g] = s ? s.filters[g] : allFilters[g];
+      }
+      if (id !== runId) return;
+      updateCounts(counts);
+      results = search.results; shown = 0;
+      resultsEl.innerHTML = "";
+      const n = results.length;
+      const what = term ? ` for “${esc(term)}”` : "";
+      messageEl.innerHTML = n
+        ? `${n} result${n === 1 ? "" : "s"}${what}`
+        : term ? `Nothing in the archive matches “${esc(term)}”${anyFilter() ? " with these filters" : ""}.` : "Nothing matches these filters.";
+      await showMore(id);
+    }
+
+    async function showMore(id = runId) {
+      const batch = results.slice(shown, shown + PAGE);
+      shown += batch.length;
+      const data = await Promise.all(batch.map((r) => r.data()));
+      if (id !== runId) return;
+      resultsEl.insertAdjacentHTML("beforeend", data.map((d) => {
+        const img = d.meta?.image
+          ? `<a class="us-thumb" href="${esc(d.url)}" tabindex="-1"><img src="${esc(d.meta.image)}" alt="${esc(d.meta.image_alt || "")}" loading="lazy" /></a>`
+          : "";
+        return `<li class="us-result${img ? " has-thumb" : ""}">${img}
+          <div><h3><a href="${esc(d.url)}">${esc(d.meta?.title || d.url)}</a></h3>
+          <p class="us-excerpt">${d.excerpt}</p></div></li>`;
+      }).join(""));
+      moreBtn.hidden = shown >= results.length;
+    }
+
+    function syncUrl(term) {
+      const u = new URL(location.href);
+      term ? u.searchParams.set("q", term) : u.searchParams.delete("q");
+      history.replaceState(null, "", u);
+    }
+
+    input.addEventListener("input", run);
+    clearBtn.addEventListener("click", () => { input.value = ""; input.focus(); run(); });
+    filtersEl.addEventListener("change", (e) => {
+      const cb = e.target.closest("input[type=checkbox]");
+      if (!cb) return;
+      cb.checked ? selected[cb.dataset.group].add(cb.value) : selected[cb.dataset.group].delete(cb.value);
+      run();
+    });
+    filtersEl.addEventListener("click", (e) => {
+      if (e.target.id !== "us-reset") return;
+      for (const g of groups) selected[g].clear();
+      filtersEl.querySelectorAll("input[type=checkbox]").forEach((cb) => (cb.checked = false));
+      run();
+    });
+    moreBtn.addEventListener("click", () => showMore());
+
+    const q = new URLSearchParams(location.search).get("q");
+    if (q) input.value = q;
+    run();
   </script>
 </Base>
 
 <style is:global>
   .search-intro { color: var(--text-muted); margin-bottom: 1.5rem; }
   .search-note { color: var(--text-muted); font-style: italic; }
-  .udroth-search {
-    --pagefind-ui-scale: 0.9;
-    --pagefind-ui-primary: var(--accent-dark);
-    --pagefind-ui-text: var(--text);
-    --pagefind-ui-background: var(--bg);
-    --pagefind-ui-border: var(--border);
-    --pagefind-ui-tag: var(--bg-dark);
-    --pagefind-ui-border-width: 1px;
-    --pagefind-ui-border-radius: 0;
-    --pagefind-ui-image-border-radius: 0;
-    --pagefind-ui-font: "Lora", Georgia, serif;
+
+  .udroth-search { font-size: 0.95rem; }
+  .us-form {
+    display: flex; align-items: center; gap: 0.6rem;
+    border: 1px solid var(--border); background: var(--card-bg);
+    padding: 0 1rem;
   }
-  .udroth-search .pagefind-ui__search-input { font-family: "Lora", Georgia, serif; }
-  .udroth-search .pagefind-ui__filter-name,
-  .udroth-search .pagefind-ui__filter-legend,
-  .udroth-search .pagefind-ui__message {
-    font-family: "Cinzel", serif;
-    letter-spacing: 0.04em;
+  .us-icon { width: 20px; height: 20px; color: var(--text-muted); flex: none; }
+  .us-input {
+    flex: 1; border: none; background: transparent; outline: none;
+    font-family: "Lora", Georgia, serif; font-size: 1.15rem; color: var(--text);
+    padding: 0.9rem 0;
   }
-  .udroth-search .pagefind-ui__result-link { color: var(--accent-dark); }
-  .udroth-search mark { background: #ead7a8; color: inherit; }
-  .udroth-search fieldset { border: none; }
-  .udroth-search .pagefind-ui__filter-panel { border-right: 1px solid var(--border); padding-right: 1rem; }
-  /* Texts and articles have no picture: don't leave an empty thumbnail column */
-  .udroth-search .pagefind-ui__result-thumb:not(:has(img)) { display: none; }
-  .udroth-search .pagefind-ui__search-clear {
-    font-family: "Cinzel", serif;
-    font-size: 0.7rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--accent);
-    background: transparent;
-    border: none;
+  .us-input::-webkit-search-cancel-button { display: none; }
+  .us-form:focus-within { border-color: var(--accent); }
+  .us-clear, .us-reset {
+    font-family: "Cinzel", serif; font-size: 0.7rem; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--accent);
+    background: transparent; border: none; cursor: pointer; padding: 0.3rem 0;
   }
-  .udroth-search .pagefind-ui__button {
-    font-family: "Cinzel", serif;
-    letter-spacing: 0.06em;
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    color: var(--accent-dark);
+  .us-reset { margin-top: 1rem; }
+
+  .us-body { display: grid; grid-template-columns: 240px 1fr; gap: 2.5rem; margin-top: 1.5rem; }
+  .us-filters { border-right: 1px solid var(--border); padding-right: 1.2rem; }
+  .us-group { border-bottom: 1px solid var(--border); padding: 0.75rem 0; }
+  .us-group summary {
+    font-family: "Cinzel", serif; font-size: 0.82rem; letter-spacing: 0.04em;
+    font-weight: 600; cursor: pointer; color: var(--text);
+  }
+  .us-options { margin-top: 0.6rem; display: grid; gap: 0.35rem; }
+  .us-option { display: flex; align-items: baseline; gap: 0.5rem; cursor: pointer; font-size: 0.88rem; }
+  .us-option input { accent-color: var(--accent-dark); }
+  .us-opt-name { flex: 1; }
+  .us-count { font-size: 0.75rem; color: var(--text-muted); }
+  .us-option.us-zero { opacity: 0.45; }
+
+  .us-message, .us-muted { font-family: "Cinzel", serif; font-size: 0.8rem; letter-spacing: 0.04em; color: var(--text-muted); }
+  .us-message { padding-bottom: 1rem; border-bottom: 1px solid var(--border); margin: 0.75rem 0 0; }
+  .us-results { list-style: none; padding: 0; margin: 0; }
+  .us-result { padding: 1.4rem 0; border-bottom: 1px solid var(--border); }
+  .us-result.has-thumb { display: grid; grid-template-columns: 110px 1fr; gap: 1.2rem; align-items: start; }
+  .us-thumb img { width: 110px; height: 110px; object-fit: contain; background: var(--bg-dark); padding: 4px; box-sizing: border-box; display: block; }
+  .us-result h3 { font-size: 1.05rem; margin: 0 0 0.35rem; text-transform: none; letter-spacing: 0; }
+  .us-result h3 a { color: var(--accent-dark); }
+  .us-excerpt { margin: 0; line-height: 1.55; }
+  .us-excerpt mark { background: #ead7a8; color: inherit; }
+  .us-more {
+    margin-top: 1.5rem; font-family: "Cinzel", serif; letter-spacing: 0.06em;
+    background: var(--card-bg); border: 1px solid var(--border); color: var(--accent-dark);
+    padding: 0.6rem 1.2rem; cursor: pointer;
+  }
+
+  @media (max-width: 800px) {
+    .us-body { grid-template-columns: 1fr; gap: 1rem; }
+    .us-filters { border-right: none; padding-right: 0; }
   }
 </style>
