@@ -89,11 +89,11 @@ const monthOptions = [...new Map(
     ))}
   </div>
 
-  <!-- Hover preview: after 1.5 s on a card, a slightly larger view of the image pops up over that card -->
+  <!-- Hover preview: after 0.75 s on a card, a slightly larger view of the image pops up over that card -->
   <div class="hover-preview" id="hover-preview" aria-hidden="true"><img alt="" /></div>
 
   <script>
-    const DELAY = 1500;
+    const DELAY = 750;
     const GROW = 1.25;  // preview may be up to 1.25× the card's width and height
     const MARGIN = 12;  // keep this far from the window edges
     const box = document.getElementById("hover-preview")!;
@@ -107,18 +107,24 @@ const monthOptions = [...new Map(
       box.classList.remove("open");
     }
 
+    // Sits above the card's title and text, so they stay readable.
     function place(card: HTMLElement) {
       const r = card.getBoundingClientRect();
+      const info = card.querySelector(".gallery-info")!.getBoundingClientRect();
       const vw = innerWidth, vh = innerHeight;
+      const GAP = 8; // space between preview and the title
+      const roomAbove = info.top - GAP - MARGIN;
       const maxW = Math.min(r.width * GROW, vw - 2 * MARGIN);
-      const maxH = Math.min(r.height * GROW, vh - 2 * MARGIN);
+      // Use the room above the text; if the card is near the top of the window
+      // and there's very little room, let it overlap rather than shrink to nothing.
+      const maxH = Math.min(r.height * GROW, vh - 2 * MARGIN, Math.max(roomAbove - 18, 220)); // 18 = frame
       const k = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
       const w = img.naturalWidth * k, h = img.naturalHeight * k;
-      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const cx = r.left + r.width / 2;
       box.style.width = `${w}px`;
       box.style.height = `${h}px`;
       box.style.left = `${Math.max(MARGIN, Math.min(cx - w / 2, vw - w - MARGIN))}px`;
-      box.style.top = `${Math.max(MARGIN, Math.min(cy - h / 2, vh - h - MARGIN))}px`;
+      box.style.top = `${Math.max(MARGIN, info.top - GAP - h - 18)}px`; // 18 = frame padding (2×8) + border (2×1)
     }
 
     // Only on devices with a real mouse (no hover on phones/tablets)
@@ -203,6 +209,7 @@ const monthOptions = [...new Map(
     opacity: 0;
     visibility: hidden;
     transform: scale(0.92);
+    transform-origin: 50% 100%;
     transition: opacity 0.2s ease, transform 0.2s ease-out, visibility 0s linear 0.2s;
   }
   .hover-preview.open {
