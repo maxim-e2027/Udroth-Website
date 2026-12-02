@@ -89,19 +89,15 @@ const monthOptions = [...new Map(
     ))}
   </div>
 
-  <!-- Hover preview: appears after the pointer rests on a card for 1.5 s -->
-  <div class="hover-preview" id="hover-preview" aria-hidden="true">
-    <figure>
-      <img alt="" />
-      <figcaption></figcaption>
-    </figure>
-  </div>
+  <!-- Hover preview: after 1.5 s on a card, a slightly larger view of the image pops up over that card -->
+  <div class="hover-preview" id="hover-preview" aria-hidden="true"><img alt="" /></div>
 
   <script>
     const DELAY = 1500;
+    const GROW = 1.25;  // preview may be up to 1.25× the card's width and height
+    const MARGIN = 12;  // keep this far from the window edges
     const box = document.getElementById("hover-preview")!;
     const img = box.querySelector("img")!;
-    const cap = box.querySelector("figcaption")!;
     let timer: number | undefined;
     let current: HTMLElement | null = null;
 
@@ -109,6 +105,20 @@ const monthOptions = [...new Map(
       clearTimeout(timer);
       current = null;
       box.classList.remove("open");
+    }
+
+    function place(card: HTMLElement) {
+      const r = card.getBoundingClientRect();
+      const vw = innerWidth, vh = innerHeight;
+      const maxW = Math.min(r.width * GROW, vw - 2 * MARGIN);
+      const maxH = Math.min(r.height * GROW, vh - 2 * MARGIN);
+      const k = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
+      const w = img.naturalWidth * k, h = img.naturalHeight * k;
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      box.style.width = `${w}px`;
+      box.style.height = `${h}px`;
+      box.style.left = `${Math.max(MARGIN, Math.min(cx - w / 2, vw - w - MARGIN))}px`;
+      box.style.top = `${Math.max(MARGIN, Math.min(cy - h / 2, vh - h - MARGIN))}px`;
     }
 
     // Only on devices with a real mouse (no hover on phones/tablets)
@@ -123,15 +133,19 @@ const monthOptions = [...new Map(
             if (current !== card) return;
             img.src = src;
             img.alt = card.dataset.previewTitle ?? "";
-            cap.textContent = card.dataset.previewTitle ?? "";
-            const show = () => current === card && box.classList.add("open");
-            img.complete ? show() : img.addEventListener("load", show, { once: true });
+            const show = () => {
+              if (current !== card) return;
+              place(card);
+              box.classList.add("open");
+            };
+            img.complete && img.naturalWidth ? show() : img.addEventListener("load", show, { once: true });
           }, DELAY);
         });
         card.addEventListener("mouseleave", hide);
         card.addEventListener("click", hide);
       });
       window.addEventListener("scroll", hide, { passive: true });
+      window.addEventListener("resize", hide);
       document.addEventListener("keydown", (e) => e.key === "Escape" && hide());
     }
   </script>
@@ -175,54 +189,33 @@ const monthOptions = [...new Map(
     padding: 1rem 1.2rem;
   }
 
-  /* Hover preview. pointer-events: none so the card underneath stays hovered
-     and clickable; moving off the card closes it. */
+  /* Hover preview, positioned over the hovered card by the script.
+     pointer-events: none keeps the card underneath hovered and clickable. */
   .hover-preview {
     position: fixed;
-    inset: 0;
     z-index: 100;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 4vh 4vw;
-    background: rgba(42, 35, 24, 0.55);
+    box-sizing: content-box;
+    padding: 0.5rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    box-shadow: 0 14px 40px rgba(42, 35, 24, 0.35);
     pointer-events: none;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+    transform: scale(0.92);
+    transition: opacity 0.2s ease, transform 0.2s ease-out, visibility 0s linear 0.2s;
   }
   .hover-preview.open {
     opacity: 1;
     visibility: visible;
-    transition: opacity 0.25s ease;
+    transform: scale(1);
+    transition: opacity 0.2s ease, transform 0.2s ease-out;
   }
-  .hover-preview figure {
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    transform: scale(0.96);
-    transition: transform 0.25s ease-out;
-  }
-  .hover-preview.open figure { transform: scale(1); }
   .hover-preview img {
     display: block;
-    max-width: 90vw;
-    max-height: 84vh;
-    width: auto;
-    height: auto;
-    background: var(--card-bg);
-    padding: 0.75rem;
-    border: 1px solid var(--border);
-    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
-  }
-  .hover-preview figcaption {
-    margin-top: 0.7rem;
-    font-family: "Cinzel", serif;
-    letter-spacing: 0.06em;
-    color: #f5ecd7;
-    background: rgba(42, 35, 24, 0.85);
-    padding: 0.35rem 0.9rem;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
   }
   .gallery-info h3 {
     font-size: 1rem;
