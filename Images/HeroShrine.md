@@ -5,7 +5,8 @@ subtype: artifact
 image_file: "HeroShrine.jpg"
 caption: ""
 place: []
-era: []
+era:
+  - "[[Age of History]]"
 culture: []
 politics: []
 religion: []

@@ -2,8 +2,8 @@
 import Base from "../../layouts/Base.astro";
 import { getCollection, render } from "astro:content";
 import FacetChips from "../../components/FacetChips.astro";
-import { displayName } from "../../lib/wikilinks";
-import { capitalize } from "../../lib/archive";
+import { displayName, parseWikilink } from "../../lib/wikilinks";
+import { capitalize, AGES } from "../../lib/archive";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -16,6 +16,11 @@ export async function getStaticPaths() {
 
 const { img } = Astro.props;
 const { Content } = await render(img);
+
+// In-world age(s) for the search filter, taken from the `era` facet ([[Age of …]]).
+const ages = img.data.era
+  .map((e) => AGES.find((a) => a.toLowerCase() === (parseWikilink(e)?.name ?? e).toLowerCase()))
+  .filter((a, i, arr) => a && arr.indexOf(a) === i);
 
 // Show a ≤2400px WebP on the page (assets/display/), link to the untouched original.
 const file = img.data.image_file;
@@ -31,6 +36,7 @@ const originalSize = originalMB >= 1 ? `${originalMB.toFixed(1)} MB` : `${Math.m
   <article class="image-page" data-pagefind-body>
     <meta data-pagefind-filter="Section[content]" content="Images" />
     {img.data.subtype && <meta data-pagefind-filter="Image type[content]" content={capitalize(img.data.subtype)} />}
+    {ages.map((a) => <meta data-pagefind-filter="In-world age[content]" content={a} />)}
     {img.data.image_file && <meta data-pagefind-meta="image[content]" content={`/assets/thumbs/${img.data.image_file.replace(/\.[^.]+$/, ".webp")}`} />}
     {img.data.image_file && (
       <figure data-pagefind-ignore>
