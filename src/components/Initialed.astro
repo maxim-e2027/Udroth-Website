@@ -1,26 +1,41 @@
 ---
 /**
- * Renders a word (or phrase) with Alexey's hand-drawn initials
- * (public/initials/*.svg) in place of the first capital of each word.
- * Words whose first letter has no drawing (e.g. "of") stay plain text.
- * Screen readers and search engines get the plain text via aria-label.
+ * Renders a word (or phrase) with Alexey's hand-drawn initials in place of
+ * the first capital of each word. Words whose first letter has no drawing
+ * (e.g. "of") stay plain text. Screen readers get the plain text via aria-label.
  *
- * Size: the drawn letter's height is --initial-size (default 1.2em of the
- * surrounding font), set in Base.astro's global styles.
+ * Each initial is two layers, public/initials/<L>-ink.svg (outlines) and
+ * <L>-fill.svg (the inside of the strokes), used as CSS masks painted in
+ * `currentColor` — so the letter always has exactly the colour of the word
+ * it starts, including on hover. Size: --initial-size in Base.astro.
  */
 interface Props {
   text: string;
 }
 const { text } = Astro.props;
-const DRAWN = new Set(["U", "T", "E", "A", "S", "G"]);
+
+// width/height of each drawing, and how far the rest of the word is pulled
+// in (fraction of the letter's height; negative = closer).
+const DRAWN: Record<string, { w: number; h: number; kern: number }> = {
+  U: { w: 1519, h: 2306, kern: -0.04 },
+  T: { w: 1510, h: 2269, kern: -0.17 },
+  E: { w: 1521, h: 2279, kern: -0.04 },
+  A: { w: 1520, h: 2319, kern: -0.03 },
+  S: { w: 1528, h: 2261, kern: -0.03 },
+  G: { w: 1362, h: 2272, kern: -0.05 },
+};
 const words = text.split(" ");
 ---
 <span class="initialed" aria-label={text} role="text"><span aria-hidden="true">{
   words.map((w, i) => {
     const first = w.charAt(0).toUpperCase();
     const sep = i < words.length - 1 ? " " : "";
-    return DRAWN.has(first)
-      ? <span class="initial-word"><img class="initial" src={`/initials/${first}.svg`} alt="" width="40" height="60" />{w.slice(1)}{sep}</span>
+    const d = DRAWN[first];
+    return d
+      ? <span class="initial-word"><span
+          class="initial"
+          style={`--ar:${d.w}/${d.h};--kern:${d.kern};--ink:url(/initials/${first}-ink.svg);--fill:url(/initials/${first}-fill.svg)`}
+        ><span class="initial-fill"></span><span class="initial-ink"></span></span>{w.slice(1)}{sep}</span>
       : <span>{w}{sep}</span>;
   })
 }</span></span>

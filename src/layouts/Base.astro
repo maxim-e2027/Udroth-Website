@@ -248,13 +248,25 @@ const socialImageURL = new URL(image, Astro.site);
   .initialed { --initial-size: 1.2em; }
   .initial-word { white-space: nowrap; }
   .initial {
+    display: inline-block;
+    position: relative;
     height: var(--initial-size);
-    width: auto;
+    aspect-ratio: var(--ar);
     vertical-align: baseline;
-    margin-right: 0.04em;
-    transition: filter 0.2s;
+    margin-right: calc(var(--initial-size) * var(--kern, 0));
   }
-  a:hover .initial { filter: brightness(1.12) saturate(1.15); }
+  .initial-fill, .initial-ink {
+    position: absolute;
+    inset: 0;
+    background-color: currentColor;
+    -webkit-mask: var(--fill) center / contain no-repeat;
+            mask: var(--fill) center / contain no-repeat;
+  }
+  .initial-fill { opacity: 0.55; }
+  .initial-ink {
+    -webkit-mask-image: var(--ink);
+            mask-image: var(--ink);
+  }
   .site-title .initialed { --initial-size: 1.15em; }
   h1 .initialed { --initial-size: 1.18em; }
 
