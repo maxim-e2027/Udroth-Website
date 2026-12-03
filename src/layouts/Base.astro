@@ -262,8 +262,9 @@ const socialImageURL = new URL(image, Astro.site);
     -webkit-mask: var(--fill) center / contain no-repeat;
             mask: var(--fill) center / contain no-repeat;
   }
-  .initial-fill { opacity: 0.55; }
+  /* Fill = exactly the word's colour; the drawn lines = a lighter shade of it */
   .initial-ink {
+    background-color: color-mix(in srgb, currentColor 60%, #fff8ea);
     -webkit-mask-image: var(--ink);
             mask-image: var(--ink);
   }
