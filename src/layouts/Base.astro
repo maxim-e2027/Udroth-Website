@@ -271,6 +271,24 @@ const socialImageURL = new URL(image, Astro.site);
   .site-title .initialed { --initial-size: 1.15em; }
   h1 .initialed { --initial-size: 1.18em; }
 
+  /* Logo and page title: the initial sits in a framed light card
+     (dark inner frame + faint outer frame), like an illuminated letter. */
+  .site-title .initial,
+  h1 .initial {
+    height: calc(var(--initial-size) * 1.32);
+    aspect-ratio: 0.8;
+    vertical-align: -0.2em;
+    margin-right: 0.08em;
+    background: var(--card-bg);
+    border: 1px solid currentColor;
+    outline: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+    outline-offset: 2px;
+  }
+  .site-title .initial-fill, .site-title .initial-ink,
+  h1 .initial-fill, h1 .initial-ink {
+    inset: 7% 9%;
+  }
+
   /* ── Footer ── */
   footer {
     text-align: center;
