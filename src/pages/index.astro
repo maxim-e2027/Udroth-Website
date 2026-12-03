@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import Initialed from "../components/Initialed.astro";
 import { getCollection } from "astro:content";
 import { displayName } from "../lib/wikilinks";
 
@@ -9,7 +10,7 @@ const allImages = (await getCollection("images")).filter((i) => i.data.publish);
 
 <Base title="Archives">
   <section class="hero">
-    <h1>Archives of Udroth</h1>
+    <h1><Initialed text="Archives of Udroth" /></h1>
     <p class="subtitle">Fragments from a world beneath the stone</p>
   </section>
 

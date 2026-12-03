@@ -1,4 +1,6 @@
 ---
+import Initialed from "../components/Initialed.astro";
+
 interface Props {
   title: string;
   description?: string;
@@ -57,13 +59,13 @@ const socialImageURL = new URL(image, Astro.site);
   <body>
     <header class="site-header">
       <div class="site-header-main">
-        <a href="/" class="site-title">Udroth</a>
+        <a href="/" class="site-title"><Initialed text="Udroth" /></a>
         <nav>
-          <a href="/texts">Texts</a>
-          <a href="/gallery">Gallery</a>
-          <a href="/encyclopedia">Encyclopedia</a>
-          <a href="/authors">Authors</a>
-          <a href="/search">Search</a>
+          <a href="/texts"><Initialed text="Texts" /></a>
+          <a href="/gallery"><Initialed text="Gallery" /></a>
+          <a href="/encyclopedia"><Initialed text="Encyclopedia" /></a>
+          <a href="/authors"><Initialed text="Authors" /></a>
+          <a href="/search"><Initialed text="Search" /></a>
         </nav>
       </div>
       {docTitle && (
@@ -79,7 +81,7 @@ const socialImageURL = new URL(image, Astro.site);
     </main>
 
     <footer>
-      <p>Archives of Udroth</p>
+      <p><Initialed text="Archives of Udroth" /></p>
     </footer>
   </body>
 </html>
@@ -212,6 +214,7 @@ const socialImageURL = new URL(image, Astro.site);
 
   .site-header nav {
     display: flex;
+    align-items: baseline;
     gap: 1.5rem;
   }
 
@@ -238,6 +241,22 @@ const socialImageURL = new URL(image, Astro.site);
       gap: 0.3rem 1rem;
     }
   }
+
+  /* ── Hand-drawn initials (src/components/Initialed.astro) ──
+     The drawn letter sits on the text baseline and rises a bit above
+     the capitals. Change --initial-size to make all of them bigger/smaller. */
+  .initialed { --initial-size: 1.2em; }
+  .initial-word { white-space: nowrap; }
+  .initial {
+    height: var(--initial-size);
+    width: auto;
+    vertical-align: baseline;
+    margin-right: 0.04em;
+    transition: filter 0.2s;
+  }
+  a:hover .initial { filter: brightness(1.12) saturate(1.15); }
+  .site-title .initialed { --initial-size: 1.15em; }
+  h1 .initialed { --initial-size: 1.18em; }
 
   /* ── Footer ── */
   footer {

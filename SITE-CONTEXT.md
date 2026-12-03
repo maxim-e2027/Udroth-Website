@@ -108,6 +108,11 @@ Udroth-Website/           ← корень (~/Documents/Udroth-Website)
 
 ---
 
+### Рисованные буквицы (с 2026-12-03)
+- 6 буквиц Алексея (U, T, E, A, S, G) — векторизованы из скана, лежат в `public/initials/*.svg` (двухцветные: заливка #c0915a + контур #5c3b1e).
+- Компонент `src/components/Initialed.astro` (`<Initialed text="Archives of Udroth" />`) заменяет первую букву каждого слова на рисунок, если он есть; для скринридеров — `aria-label` с обычным текстом.
+- Используются: логотип «Udroth», пункты меню, футер и h1 на главной. Размер — CSS-переменная `--initial-size` в `Base.astro` (по умолчанию 1.2em).
+
 ## Схема frontmatter
 
 ### Wikilinks в фасетах (новое)

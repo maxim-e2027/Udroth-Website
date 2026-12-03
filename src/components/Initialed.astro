@@ -1,0 +1,26 @@
+---
+/**
+ * Renders a word (or phrase) with Alexey's hand-drawn initials
+ * (public/initials/*.svg) in place of the first capital of each word.
+ * Words whose first letter has no drawing (e.g. "of") stay plain text.
+ * Screen readers and search engines get the plain text via aria-label.
+ *
+ * Size: the drawn letter's height is --initial-size (default 1.2em of the
+ * surrounding font), set in Base.astro's global styles.
+ */
+interface Props {
+  text: string;
+}
+const { text } = Astro.props;
+const DRAWN = new Set(["U", "T", "E", "A", "S", "G"]);
+const words = text.split(" ");
+---
+<span class="initialed" aria-label={text} role="text"><span aria-hidden="true">{
+  words.map((w, i) => {
+    const first = w.charAt(0).toUpperCase();
+    const sep = i < words.length - 1 ? " " : "";
+    return DRAWN.has(first)
+      ? <span class="initial-word"><img class="initial" src={`/initials/${first}.svg`} alt="" width="40" height="60" />{w.slice(1)}{sep}</span>
+      : <span>{w}{sep}</span>;
+  })
+}</span></span>
