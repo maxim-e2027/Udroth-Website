@@ -89,39 +89,30 @@ const EPIGRAPHS = [
     border-bottom: 1px solid var(--border);
     margin-bottom: 2.5rem;
   }
-  /* Two prophecies in a framed box under the title */
+  /* Two prophecies, one after the other, in a single framed box */
   .epigraph {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    max-width: 920px;
+    max-width: 640px;
     margin: 1.75rem auto 0;
+    padding: 2rem 2.6rem 1.6rem;
     background: var(--card-bg);
     border: 1px solid var(--border);
     outline: 1px solid var(--border);
     outline-offset: 4px;
     text-align: left;
-  }
-  .epigraph blockquote {
-    margin: 0;
-    padding: 1.6rem 2rem 1.4rem;
-    font-style: italic;
+    font-family: "Pinyon Script", "Lora", cursive;
+    font-size: 1.45rem;
+    line-height: 1.55;
     color: var(--text);
-    font-size: 1rem;
-    line-height: 1.6;
   }
-  .epigraph blockquote + blockquote { border-left: 1px solid var(--border); }
-  .epigraph p { margin: 0 0 0.9rem; }
+  .epigraph blockquote { margin: 0; }
+  .epigraph blockquote + blockquote { margin-top: 1.8rem; }
+  .epigraph p { margin: 0 0 1rem; }
   .epigraph .epigraph-author {
-    margin: 0.3rem 0 0;
-    text-align: right;
-    font-style: normal;
-    font-family: "Cinzel", serif;
-    font-size: 0.8rem;
-    letter-spacing: 0.06em;
-    color: var(--accent);
+    margin: 0;
+    padding-left: 2.5rem;
+    color: var(--accent-dark);
   }
-  @media (max-width: 760px) {
-    .epigraph { grid-template-columns: 1fr; }
-    .epigraph blockquote + blockquote { border-left: none; border-top: 1px solid var(--border); }
+  @media (max-width: 600px) {
+    .epigraph { padding: 1.5rem 1.4rem 1.2rem; font-size: 1.3rem; }
   }
 </style>
