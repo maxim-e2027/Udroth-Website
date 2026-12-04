@@ -6,12 +6,39 @@ import { displayName } from "../lib/wikilinks";
 
 const allTexts = (await getCollection("texts")).filter((t) => t.data.publish);
 const allImages = (await getCollection("images")).filter((i) => i.data.publish);
+
+// Prophecies shown in the box under the title
+const EPIGRAPHS = [
+  {
+    author: "Yuznar the Liberator",
+    stanzas: [
+      ["When oppression falls,", "And the Pillars of the World lie shattered,", "When the Prison becomes a Fortress,", "And no head bears a crown,"],
+      ["A people shall come,", "Free of darkness and fear,", "Fire burning in their hearts.", "And they will lead Udroth", "Into eternal light unbound."],
+    ],
+  },
+  {
+    author: "Imdhölae Firetongue",
+    stanzas: [
+      ["When trimonoic turns binullar,", "And the spandrels are refilled,", "When eternity is uncircled,", "And retrodialexis is obsolete,"],
+      ["The Prisoner-Jailor’s thoughts shall blossom,", "Inverting Cosmos and Man", "Crafting that which cannot be known,", "For it is not, but will."],
+    ],
+  },
+];
 ---
 
 <Base title="Archives">
   <section class="hero">
     <h1><Initialed text="Archives of Udroth" /></h1>
-    <p class="subtitle">Fragments from a world beneath the stone</p>
+    <div class="epigraph">
+      {EPIGRAPHS.map((e) => (
+        <blockquote>
+          {e.stanzas.map((lines) => (
+            <p>{lines.map((l, i) => <>{i > 0 && <br />}{l}</>)}</p>
+          ))}
+          <p class="epigraph-author">– {e.author}</p>
+        </blockquote>
+      ))}
+    </div>
   </section>
 
   <section>
@@ -62,10 +89,39 @@ const allImages = (await getCollection("images")).filter((i) => i.data.publish);
     border-bottom: 1px solid var(--border);
     margin-bottom: 2.5rem;
   }
-  .subtitle {
+  /* Two prophecies in a framed box under the title */
+  .epigraph {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-width: 920px;
+    margin: 1.75rem auto 0;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    outline: 1px solid var(--border);
+    outline-offset: 4px;
+    text-align: left;
+  }
+  .epigraph blockquote {
+    margin: 0;
+    padding: 1.6rem 2rem 1.4rem;
     font-style: italic;
-    color: var(--text-muted);
-    font-size: 1.1rem;
-    margin-top: 0.5rem;
+    color: var(--text);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .epigraph blockquote + blockquote { border-left: 1px solid var(--border); }
+  .epigraph p { margin: 0 0 0.9rem; }
+  .epigraph .epigraph-author {
+    margin: 0.3rem 0 0;
+    text-align: right;
+    font-style: normal;
+    font-family: "Cinzel", serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+  @media (max-width: 760px) {
+    .epigraph { grid-template-columns: 1fr; }
+    .epigraph blockquote + blockquote { border-left: none; border-top: 1px solid var(--border); }
   }
 </style>
