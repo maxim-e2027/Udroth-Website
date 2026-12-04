@@ -17,7 +17,7 @@ const { text } = Astro.props;
 // width/height of each drawing, and how far the rest of the word is pulled
 // in (fraction of the letter's height; negative = closer).
 const DRAWN: Record<string, { w: number; h: number; kern: number }> = {
-  U: { w: 1519, h: 2306, kern: -0.04 },
+  U: { w: 1580, h: 2306, kern: -0.04 }, // symmetric: left half mirrored (original in Raw/initials-original)
   T: { w: 1510, h: 2269, kern: -0.17 },
   E: { w: 1521, h: 2279, kern: -0.04 },
   A: { w: 1520, h: 2319, kern: -0.03 },
